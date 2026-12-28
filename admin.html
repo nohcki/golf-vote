@@ -8,7 +8,7 @@
   <title>GOLF VOTE ADMIN</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="admin-page">
   <main class="container">
     <header class="header">
       <div class="logo">GOLF<span>ADMIN</span></div>
@@ -37,9 +37,11 @@
     <!-- 관리자 결과 화면 -->
     <section id="resultSection" class="panel hidden">
 
+      <!-- 투표 현황 -->
       <h1>투표 현황</h1>
       <div id="voteSummary"></div>
 
+      <!-- 성적 입력 -->
       <h1>종합 성적 입력</h1>
       <p class="description">
         참가자별 스크린골프와 골프존 핸디캡 순위를 입력해 주세요.
@@ -64,12 +66,38 @@
 
       <p id="scoreMessage" class="message"></p>
 
-      <h1>최종 랭킹</h1>
-      <p class="description">
-        참가자 투표 50점 + 스크린골프 30점 + 핸디캡 20점
-      </p>
+      <!-- 최종 랭킹 -->
+      <div class="ranking-header">
+        <div class="eyebrow">GOLF VOTE</div>
+        <h2>TOURNAMENT RESULTS</h2>
+        <p>FINAL RANKING · 총 6명의 참가자</p>
+      </div>
 
-      <div id="resultList"></div>
+      <!-- TOP 3 시상대 -->
+      <div id="podiumList" class="podium"></div>
+
+      <!-- 전체 순위 -->
+      <h2 class="ranking-section-title">OVERALL LEADERBOARD</h2>
+
+      <div class="ranking-table-wrapper">
+        <table class="ranking-table">
+          <thead>
+            <tr>
+              <th>순위</th>
+              <th>참가자</th>
+              <th>투표</th>
+              <th>스크린</th>
+              <th>핸디캡</th>
+              <th>종합</th>
+            </tr>
+          </thead>
+          <tbody id="rankingTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- 점수 구성 -->
+      <h2 class="ranking-section-title">SCORE BREAKDOWN</h2>
+      <div id="scoreBreakdown" class="score-breakdown"></div>
 
       <button id="refreshButton" class="primary">
         결과 새로고침
