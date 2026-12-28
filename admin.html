@@ -15,6 +15,7 @@
       <p>골프 랭킹 투표 관리자</p>
     </header>
 
+    <!-- 관리자 로그인 -->
     <section id="loginSection" class="panel">
       <h1>관리자 로그인</h1>
       <p class="description">관리자 비밀번호를 입력해 주세요.</p>
@@ -33,11 +34,47 @@
       <p id="adminMessage" class="message"></p>
     </section>
 
+    <!-- 관리자 결과 화면 -->
     <section id="resultSection" class="panel hidden">
+
       <h1>투표 현황</h1>
       <div id="voteSummary"></div>
+
+      <h1>종합 성적 입력</h1>
+      <p class="description">
+        참가자별 스크린골프와 골프존 핸디캡 순위를 입력해 주세요.
+      </p>
+
+      <div class="score-table-wrapper">
+        <table class="score-table">
+          <thead>
+            <tr>
+              <th>참가자</th>
+              <th>스크린 순위</th>
+              <th>핸디캡 순위</th>
+            </tr>
+          </thead>
+          <tbody id="scoreInputList"></tbody>
+        </table>
+      </div>
+
+      <button id="saveScoresButton" class="primary">
+        성적 저장하기
+      </button>
+
+      <p id="scoreMessage" class="message"></p>
+
+      <h1>최종 랭킹</h1>
+      <p class="description">
+        참가자 투표 50점 + 스크린골프 30점 + 핸디캡 20점
+      </p>
+
       <div id="resultList"></div>
-      <button id="refreshButton" class="primary">새로고침</button>
+
+      <button id="refreshButton" class="primary">
+        결과 새로고침
+      </button>
+
     </section>
 
     <footer>GOLF VOTE · ADMIN SYSTEM</footer>
