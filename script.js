@@ -2,7 +2,7 @@
 const SUPABASE_URL = "https://chznhujgxqkfpcjirdun.supabase.co/rest/v1/";
 const SUPABASE_ANON_KEY = "sb_publishable_cDOgsPzwpy66KamaTp37HQ_mqD4pfq3";
 
-const supabase = window.supabase.createClient(
+const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY
 );
@@ -154,7 +154,7 @@ submitButton.addEventListener("click", async () => {
   submitButton.textContent = "제출 중...";
 
   try {
-    const { data, error } = await supabase.functions.invoke(
+    const { data, error } = await supabaseClient.functions.invoke(
       "submit-vote",
       {
         body: {
