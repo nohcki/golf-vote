@@ -9,12 +9,12 @@ const supabase = window.supabase.createClient(
 
 // 참가자 정보
 const PARTICIPANTS = [
-  { id: 1, name: "참가자 A" },
-  { id: 2, name: "참가자 B" },
-  { id: 3, name: "참가자 C" },
-  { id: 4, name: "참가자 D" },
-  { id: 5, name: "참가자 E" },
-  { id: 6, name: "참가자 F" }
+  { id: 1, name: "Agni" },
+  { id: 2, name: "노츠키" },
+  { id: 3, name: "밍니우기" },
+  { id: 4, name: "오짜장" },
+  { id: 5, name: "이수근" },
+  { id: 6, name: "은바은바" }
 ];
 
 let currentVoterId = null;
