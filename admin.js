@@ -581,12 +581,12 @@ function renderTeamMatchup(ranking) {
 
   // 팀별 합산 점수
   const teamAScore = teamA.reduce(
-    (sum, person) => sum + person.totalScore,
+    (sum, person) => sum + person.totalPoints,
     0
   );
 
   const teamBScore = teamB.reduce(
-    (sum, person) => sum + person.totalScore,
+    (sum, person) => sum + person.totalPoints,
     0
   );
 
@@ -604,11 +604,11 @@ function renderTeamMatchup(ranking) {
           </div>
         </div>
 
-        ${players.map((person) => `
+        ${players.map((person, index) => `
           <div class="team-player">
             <div class="team-player-info">
               <span class="team-player-rank">
-                ${person.rank}위
+                ${ranking.indexOf(person) + 1}위
               </span>
               <span class="team-player-name">
                 ${person.name}
@@ -616,7 +616,7 @@ function renderTeamMatchup(ranking) {
             </div>
 
             <span class="team-player-score">
-              ${person.totalScore.toFixed(1)}점
+              ${person.totalPoints.toFixed(1)}점
             </span>
           </div>
         `).join("")}
