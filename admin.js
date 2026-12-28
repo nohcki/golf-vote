@@ -1,6 +1,6 @@
 
-const SUPABASE_URL = "script.js에 있는 프로젝트 URL";
-const SUPABASE_ANON_KEY = "script.js에 있는 Publishable Key";
+const SUPABASE_URL = "https://chznhujgxqkfpcjirdun.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_cDOgsPzwpy66KamaTp37HQ_mqD4pfq3";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
