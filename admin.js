@@ -1,6 +1,6 @@
 
-const SUPABASE_URL = "https://chznhujgxqkfpcjirdun.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_cDOgsPzwpy66KamaTp37HQ_mqD4pfq3";
+const SUPABASE_URL = "script.js에 있는 프로젝트 URL";
+const SUPABASE_ANON_KEY = "script.js에 있는 Publishable Key";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -17,7 +17,10 @@ const adminMessage = document.getElementById("adminMessage");
 const voteSummary = document.getElementById("voteSummary");
 const scoreInputList = document.getElementById("scoreInputList");
 const scoreMessage = document.getElementById("scoreMessage");
-const resultList = document.getElementById("resultList");
+
+const podiumList = document.getElementById("podiumList");
+const rankingTableBody = document.getElementById("rankingTableBody");
+const scoreBreakdown = document.getElementById("scoreBreakdown");
 
 const saveScoresButton = document.getElementById("saveScoresButton");
 const refreshButton = document.getElementById("refreshButton");
@@ -170,7 +173,6 @@ function renderScoreInputs(data) {
   scoreInputList.replaceChildren();
 
   const savedScores = data.competitionScores || [];
-
   const savedMap = {};
 
   savedScores.forEach((score) => {
@@ -205,7 +207,6 @@ function renderScoreInputs(data) {
     handicapSelects.push(handicapSelect);
   });
 
-  // 같은 항목에서 중복 순위 선택 방지
   screenSelects.forEach((select) => {
     select.addEventListener("change", () => {
       updateRankOptions(screenSelects);
@@ -257,11 +258,8 @@ saveScoresButton.addEventListener("click", async () => {
     };
   });
 
-  // 모든 순위 입력 확인
   const incomplete = scores.some(
-    (score) =>
-      !score.screen_rank ||
-      !score.handicap_rank
+    (score) => !score.screen_rank || !score.handicap_rank
   );
 
   if (incomplete) {
@@ -270,7 +268,6 @@ saveScoresButton.addEventListener("click", async () => {
     return;
   }
 
-  // 중복 순위 확인
   const screenRanks = scores.map((s) => s.screen_rank);
   const handicapRanks = scores.map((s) => s.handicap_rank);
 
@@ -307,12 +304,10 @@ saveScoresButton.addEventListener("click", async () => {
       throw new Error(data?.error || "성적 저장 실패");
     }
 
-    scoreMessage.textContent = "성적이 정상적으로 저장되었습니다.";
-
-    // 저장 후 최신 데이터 다시 조회
     await loadResults();
 
-    scoreMessage.textContent = "성적이 정상적으로 저장되었습니다.";
+    scoreMessage.textContent =
+      "성적이 정상적으로 저장되었습니다.";
 
   } catch (error) {
     console.error(error);
@@ -326,7 +321,7 @@ saveScoresButton.addEventListener("click", async () => {
 });
 
 // 최종 순위 계산
-function renderRanking(data) {
+function calculateRanking(data) {
   const participants = data.participants;
   const votes = data.votes;
   const competitionScores = data.competitionScores || [];
@@ -341,8 +336,7 @@ function renderRanking(data) {
       votePoints: 0,
       screenPoints: null,
       handicapPoints: null,
-      totalPoints: 0,
-      firstVotes: 0
+      totalPoints: 0
     };
   });
 
@@ -355,10 +349,6 @@ function renderRanking(data) {
       if (!person) return;
 
       person.voteTotal += points;
-
-      if (rank === "rank_1") {
-        person.firstVotes++;
-      }
     });
   });
 
@@ -397,51 +387,196 @@ function renderRanking(data) {
   });
 
   // 종합 점수 높은 순 정렬
-  const ranking = Object.values(scoreMap).sort((a, b) => {
+  return Object.values(scoreMap).sort((a, b) => {
     return (
       b.totalPoints - a.totalPoints ||
       b.votePoints - a.votePoints ||
-      b.screenPoints - a.screenPoints ||
+      (b.screenPoints ?? -1) - (a.screenPoints ?? -1) ||
       a.id - b.id
     );
   });
+}
 
-  // 결과 화면 출력
-  resultList.replaceChildren();
+// TOP 3 시상대 표시
+function renderPodium(ranking) {
+  podiumList.replaceChildren();
 
-  ranking.forEach((person, index) => {
-    const item = document.createElement("div");
-    item.className = "rank-item";
+  const podiumOrder = [
+    { index: 1, className: "second", medal: "🥈" },
+    { index: 0, className: "first", medal: "🥇" },
+    { index: 2, className: "third", medal: "🥉" }
+  ];
 
-    const rank = document.createElement("strong");
-    rank.textContent = `${index + 1}위`;
+  podiumOrder.forEach((item) => {
+    const person = ranking[item.index];
+    if (!person) return;
 
-    const name = document.createElement("span");
+    const card = document.createElement("div");
+    card.className = `podium-card ${item.className}`;
+
+    const medal = document.createElement("div");
+    medal.className = "podium-medal";
+    medal.textContent = item.medal;
+
+    const rank = document.createElement("div");
+    rank.className = "podium-rank";
+    rank.textContent = `${item.index + 1}위`;
+
+    const name = document.createElement("div");
+    name.className = "podium-name";
     name.textContent = person.name;
 
-    const detail = document.createElement("span");
+    const score = document.createElement("div");
+    score.className = "podium-score";
+    score.textContent = person.totalPoints.toFixed(1);
 
-    const screenText = person.screenPoints === null
-      ? "미입력"
-      : `${person.screenPoints}점`;
+    const unit = document.createElement("small");
+    unit.textContent = "점";
+    score.appendChild(unit);
 
-    const handicapText = person.handicapPoints === null
-      ? "미입력"
-      : `${person.handicapPoints}점`;
+    card.append(medal, rank, name, score);
+    podiumList.appendChild(card);
+  });
+}
 
-    detail.textContent =
-      `투표 ${person.votePoints.toFixed(1)}점 / ` +
-      `스크린 ${screenText} / ` +
-      `핸디캡 ${handicapText}`;
+// 전체 순위표 표시
+function renderRankingTable(ranking) {
+  rankingTableBody.replaceChildren();
 
-    const total = document.createElement("strong");
+  ranking.forEach((person, index) => {
+    const row = document.createElement("tr");
+
+    if (index === 0) {
+      row.className = "top-rank";
+    }
+
+    const values = [
+      `${index + 1}위`,
+      person.name,
+      `${person.votePoints.toFixed(1)}점`,
+      person.screenPoints === null
+        ? "미입력"
+        : `${person.screenPoints}점`,
+      person.handicapPoints === null
+        ? "미입력"
+        : `${person.handicapPoints}점`,
+      `${person.totalPoints.toFixed(1)}점`
+    ];
+
+    values.forEach((value, cellIndex) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+
+      if (cellIndex === 1) {
+        cell.className = "name-cell";
+      }
+
+      if (cellIndex === 5) {
+        cell.className = "total-cell";
+      }
+
+      row.appendChild(cell);
+    });
+
+    rankingTableBody.appendChild(row);
+  });
+}
+
+// 점수 구성 막대그래프
+function renderScoreBreakdown(ranking) {
+  scoreBreakdown.replaceChildren();
+
+  ranking.forEach((person) => {
+    const card = document.createElement("div");
+    card.className = "score-person";
+
+    const header = document.createElement("div");
+    header.className = "score-person-header";
+
+    const name = document.createElement("div");
+    name.className = "score-person-name";
+    name.textContent = person.name;
+
+    const total = document.createElement("div");
+    total.className = "score-person-total";
     total.textContent = `${person.totalPoints.toFixed(1)}점`;
 
-    item.append(rank, name, detail, total);
-    resultList.appendChild(item);
+    header.append(name, total);
+
+    const bars = document.createElement("div");
+    bars.className = "score-bars";
+
+    const items = [
+      {
+        label: "참가자 투표",
+        value: person.votePoints,
+        max: 50,
+        className: "vote"
+      },
+      {
+        label: "스크린골프",
+        value: person.screenPoints ?? 0,
+        max: 30,
+        className: "screen"
+      },
+      {
+        label: "핸디캡",
+        value: person.handicapPoints ?? 0,
+        max: 20,
+        className: "handicap"
+      }
+    ];
+
+    items.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "score-bar-row";
+
+      const label = document.createElement("div");
+      label.className = "score-bar-label";
+      label.textContent = item.label;
+
+      const track = document.createElement("div");
+      track.className = "score-bar-track";
+
+      const fill = document.createElement("div");
+      fill.className = `score-bar-fill ${item.className}`;
+
+      const percentage = Math.max(
+        0,
+        Math.min(100, (item.value / item.max) * 100)
+      );
+
+      fill.style.width = `${percentage}%`;
+      track.appendChild(fill);
+
+      const value = document.createElement("div");
+      value.className = "score-bar-value";
+
+      const isMissing =
+        (item.className === "screen" && person.screenPoints === null) ||
+        (item.className === "handicap" && person.handicapPoints === null);
+
+      value.textContent = isMissing
+        ? "미입력"
+        : `${item.value.toFixed(1)}점`;
+
+      row.append(label, track, value);
+      bars.appendChild(row);
+    });
+
+    card.append(header, bars);
+    scoreBreakdown.appendChild(card);
   });
+}
+
+// 최종 랭킹 화면 전체 렌더링
+function renderRanking(data) {
+  const ranking = calculateRanking(data);
+
+  renderPodium(ranking);
+  renderRankingTable(ranking);
+  renderScoreBreakdown(ranking);
 }
 
 // 결과 새로고침
 refreshButton.addEventListener("click", loadResults);
-
