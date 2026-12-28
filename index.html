@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2B2B40">
+  <title>Golf Ranking Vote</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="logo">GOLF<span>VOTE</span></div>
+      <p>함께 만드는 공정한 골프 랭킹</p>
+    </header>
+
+    <section id="loginSection" class="panel">
+      <h1>투표 시작하기</h1>
+      <p class="description">참가자 번호와 인증번호를 입력해 주세요.</p>
+
+      <form id="loginForm">
+        <label for="participant">참가자 번호</label>
+        <select id="participant" required>
+          <option value="">참가자 선택</option>
+          <option value="1">참가자 A</option>
+          <option value="2">참가자 B</option>
+          <option value="3">참가자 C</option>
+          <option value="4">참가자 D</option>
+          <option value="5">참가자 E</option>
+          <option value="6">참가자 F</option>
+        </select>
+
+        <label for="token">인증번호</label>
+        <input id="token" type="password" maxlength="32"
+          placeholder="인증번호 32자리 입력" required>
+
+        <button type="submit" class="primary">로그인</button>
+      </form>
+      <p id="loginMessage" class="message"></p>
+    </section>
+
+    <section id="voteSection" class="panel hidden">
+      <h1>나의 골프 랭킹</h1>
+      <p class="description">
+        다른 참가자 5명을 실력 순서대로 선택해 주세요.
+      </p>
+
+      <div id="rankList"></div>
+
+      <button id="submitVote" class="primary">
+        투표 제출하기
+      </button>
+      <p id="voteMessage" class="message"></p>
+    </section>
+
+    <section id="completeSection" class="panel hidden">
+      <div class="complete-icon">✓</div>
+      <h1>투표 완료!</h1>
+      <p class="description">
+        소중한 한 표가 정상적으로 제출되었습니다.
+      </p>
+    </section>
+
+    <footer>
+      GOLF VOTE · RANKING SYSTEM
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+</body>
+</html>
