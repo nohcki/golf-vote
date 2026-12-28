@@ -569,6 +569,71 @@ function renderScoreBreakdown(ranking) {
   });
 }
 
+// 팀 편성 화면 렌더링
+function renderTeamMatchup(ranking) {
+  const teamMatchup = document.getElementById("teamMatchup");
+
+  if (!teamMatchup) return;
+
+  // 최종 순위 기준 팀 편성
+  const teamA = [ranking[0], ranking[1], ranking[5]];
+  const teamB = [ranking[2], ranking[3], ranking[4]];
+
+  // 팀별 합산 점수
+  const teamAScore = teamA.reduce(
+    (sum, person) => sum + person.totalScore,
+    0
+  );
+
+  const teamBScore = teamB.reduce(
+    (sum, person) => sum + person.totalScore,
+    0
+  );
+
+  // 점수 차이
+  const difference = Math.abs(teamAScore - teamBScore);
+
+  // 팀 카드 생성
+  function createTeamCard(teamName, players, totalScore, teamClass) {
+    return `
+      <div class="team-card ${teamClass}">
+        <div class="team-title">
+          <h3>${teamName}</h3>
+          <div class="team-total">
+            합계 ${totalScore.toFixed(1)}점
+          </div>
+        </div>
+
+        ${players.map((person) => `
+          <div class="team-player">
+            <div class="team-player-info">
+              <span class="team-player-rank">
+                ${person.rank}위
+              </span>
+              <span class="team-player-name">
+                ${person.name}
+              </span>
+            </div>
+
+            <span class="team-player-score">
+              ${person.totalScore.toFixed(1)}점
+            </span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  teamMatchup.innerHTML = `
+    ${createTeamCard("TEAM A", teamA, teamAScore, "team-a")}
+    ${createTeamCard("TEAM B", teamB, teamBScore, "team-b")}
+
+    <div class="team-difference">
+      두 팀의 점수 차이 : ${difference.toFixed(1)}점
+    </div>
+  `;
+}
+
 // 최종 랭킹 화면 전체 렌더링
 function renderRanking(data) {
   const ranking = calculateRanking(data);
@@ -576,6 +641,7 @@ function renderRanking(data) {
   renderPodium(ranking);
   renderRankingTable(ranking);
   renderScoreBreakdown(ranking);
+  renderTeamMatchup(ranking);
 }
 
 // 결과 새로고침
